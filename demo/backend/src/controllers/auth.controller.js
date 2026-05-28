@@ -2,6 +2,9 @@ import UserModel from "../models/user.model.js";
 import bcryptjs from 'bcryptjs'
 import jwt  from 'jsonwebtoken'
 import Blacklist from "../models/blacklist.js";
+import redis from "../config/cache.js";
+
+
 
 
  export async function RegisterController(req,res) {
@@ -97,9 +100,7 @@ import Blacklist from "../models/blacklist.js";
 export async function Logout(req,res) {
     const token = req.cookies.token
     res.clearCookie('token')
-    await Blacklist.create({
-        token
-    })
+    await redis.set(token,Date.now().toString())
 
     res.status(201).json({
         message:"user logout successfuly",
